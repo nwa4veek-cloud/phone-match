@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateQuizAnswers } from "@/lib/quiz";
+import { getBudgetSelection, validateQuizAnswers } from "@/lib/quiz";
 import { DEFAULT_BUDGET_RANGES } from "@/lib/settings";
 
 const validAnswers = {
@@ -70,5 +70,26 @@ describe("validateQuizAnswers", () => {
     expect(validateQuizAnswers({ ...validAnswers, budget: Number.MAX_SAFE_INTEGER + 1 }, DEFAULT_BUDGET_RANGES).valid).toBe(false);
     expect(validateQuizAnswers({ ...validAnswers, usage: "work" }, DEFAULT_BUDGET_RANGES).valid).toBe(false);
     expect(validateQuizAnswers({ ...validAnswers, condition: "ANYTHING" }, DEFAULT_BUDGET_RANGES).valid).toBe(false);
+  });
+});
+
+describe("getBudgetSelection", () => {
+  it("uses the starting amount for the highest budget range", () => {
+    expect(getBudgetSelection(DEFAULT_BUDGET_RANGES, "Above ₦500,000")).toEqual({
+      budget: 500_001,
+      customBudget: false,
+    });
+  });
+
+  it("preserves the custom option and standard range budget behavior", () => {
+    expect(getBudgetSelection(DEFAULT_BUDGET_RANGES, "Enter a custom budget")).toEqual({
+      budget: 1,
+      customBudget: true,
+    });
+    expect(getBudgetSelection(DEFAULT_BUDGET_RANGES, "₦100,000–₦150,000")).toEqual({
+      budget: 150_000,
+      customBudget: false,
+    });
+    expect(getBudgetSelection(DEFAULT_BUDGET_RANGES, "not a budget")).toBeNull();
   });
 });

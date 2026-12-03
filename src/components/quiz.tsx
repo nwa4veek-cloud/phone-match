@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChoiceTile } from "@/components/choice-tile";
 import { PriorityChoice } from "@/components/priority-choice";
+import { getBudgetSelection } from "@/lib/quiz";
 import { DEFAULT_BUDGET_RANGES } from "@/lib/settings";
 import { DEFAULT_RECOMMENDATION_CONFIG } from "@/lib/recommendations";
 import {
@@ -172,14 +173,12 @@ export function Quiz() {
   const progressWidth = useMemo(() => `${((step + 1) / 5) * 100}%`, [step]);
 
   const chooseBudget = useCallback((label: string) => {
-    const range = budgetRanges.find((option) => option.label === label);
-    if (!range) return;
-    const isCustom = range === budgetRanges[budgetRanges.length - 1];
+    const selection = getBudgetSelection(budgetRanges, label);
+    if (!selection) return;
     setAnswers((current) => ({
       ...current,
       budgetLabel: label,
-      customBudget: isCustom,
-      budget: isCustom ? range.min : range.max ?? range.min,
+      ...selection,
     }));
   }, [budgetRanges]);
 

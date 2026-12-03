@@ -10,6 +10,22 @@ export type QuizValidationResult =
   | { valid: true; answers: QuizAnswers }
   | { valid: false; errors: string[] };
 
+export function getBudgetSelection(
+  budgetRanges: BudgetRange[],
+  budgetLabel: string,
+): { budget: number; customBudget: boolean } | null {
+  const rangeIndex = budgetRanges.findIndex((range) => range.label === budgetLabel);
+  if (rangeIndex < 0) return null;
+
+  const range = budgetRanges[rangeIndex];
+  const customBudget = rangeIndex === budgetRanges.length - 1;
+  const startsAtMinimum = rangeIndex >= budgetRanges.length - 2;
+  return {
+    budget: startsAtMinimum ? range.min : range.max ?? range.min,
+    customBudget,
+  };
+}
+
 export function validateQuizAnswers(
   input: unknown,
   budgetRanges: BudgetRange[],
